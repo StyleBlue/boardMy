@@ -107,3 +107,140 @@ center {
 	position: relative;
 	top: 1px;
 }
+
+.board-nav {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  gap: 4px;
+  box-sizing: border-box;
+  width: min(960px, calc(100% - 32px));
+  margin: 20px auto 0;
+  padding: 6px;
+  border: 1px solid #d9e4da;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 4px 16px rgba(26, 55, 36, 0.08);
+  font-family: "Malgun Gothic", Arial, sans-serif;
+}
+
+.board-nav-dropdown {
+  position: relative;
+  min-width: 0;
+  color: #244630;
+}
+
+.board-nav-dropdown summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px clamp(6px, 2vw, 18px);
+  border-radius: 8px;
+  list-style: none;
+  font-weight: bold;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.board-nav-dropdown summary::-webkit-details-marker {
+  display: none;
+}
+
+.board-nav-dropdown summary::after {
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-2px) rotate(45deg);
+  content: "";
+}
+
+.board-nav-dropdown[open] summary::after {
+  transform: translateY(2px) rotate(225deg);
+}
+
+.board-nav-dropdown[open] summary,
+.board-nav-dropdown summary:hover,
+.board-nav-panel a:hover {
+  background: #eaf3eb;
+}
+
+.board-nav-dropdown summary:focus-visible,
+.board-nav-panel a:focus-visible {
+  outline: 2px solid #2f6b2f;
+  outline-offset: 2px;
+}
+
+.board-nav-panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  min-width: max-content;
+  padding: 6px;
+  border: 1px solid #d9e4da;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 10px 24px rgba(26, 55, 36, 0.14);
+}
+
+.board-nav-dropdown:last-child .board-nav-panel {
+  right: 0;
+  left: auto;
+}
+
+.board-nav-panel a,
+.board-nav-panel p {
+  display: block;
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.board-nav-panel a {
+  color: #244630;
+  text-decoration: none;
+}
+
+.board-nav-panel p {
+  color: #626c63;
+}
+
+
+.board-nav-auth {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  padding-right: 4px;
+  color: #244630;
+  font-size: 14px;
+}
+
+.board-nav-auth a {
+  padding: 9px 10px;
+  border-radius: 8px;
+  color: #244630;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.board-nav-auth a:last-child {
+  background: #eaf3eb;
+}
+
+.board-nav-auth a:hover {
+  background: #dcecdc;
+}
+
+.board-nav-auth a:focus-visible {
+  outline: 2px solid #2f6b2f;
+  outline-offset: 2px;
+}
+
+@media (max-width: 500px) {
+  .board-nav {
+    flex-wrap: wrap;
+  }
+}

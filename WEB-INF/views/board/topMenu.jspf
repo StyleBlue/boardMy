@@ -1,0 +1,32 @@
+<%@ page pageEncoding="UTF-8" %>
+<nav class="board-nav" aria-label="상단 메뉴">
+  <details class="board-nav-dropdown" name="board-navigation">
+    <summary>상품 목록</summary>
+    <div class="board-nav-panel"><p>상품 목록 준비 중</p></div>
+  </details>
+  <details class="board-nav-dropdown" name="board-navigation">
+    <summary>장바구니</summary>
+    <div class="board-nav-panel"><p>장바구니 준비 중</p></div>
+  </details>
+  <details class="board-nav-dropdown" name="board-navigation">
+    <summary>문의내역</summary>
+    <div class="board-nav-panel">
+      <a href="<c:url value='/' />">문의 게시판</a>
+    </div>
+  </details>
+  <div class="board-nav-auth">
+    <c:choose>
+      <c:when test="${empty sessionScope.loginMemberId}">
+        <c:url var="navLoginUrl" value="/loginForm">
+          <c:param name="returnUrl" value="/" />
+        </c:url>
+        <a href="${navLoginUrl}">로그인</a>
+        <a href="<c:url value='/registerForm' />">회원가입</a>
+      </c:when>
+      <c:otherwise>
+        <span><strong><c:out value="${sessionScope.loginMemberName}" /></strong>님</span>
+        <a href="<c:url value='/logout' />">로그아웃</a>
+      </c:otherwise>
+    </c:choose>
+  </div>
+</nav>

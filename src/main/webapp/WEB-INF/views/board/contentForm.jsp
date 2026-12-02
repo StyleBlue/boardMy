@@ -12,7 +12,7 @@ body {
 }
 .detail-wrap {
   width: 920px;
-  margin: 80px auto;
+  margin: 20px auto 80px;
   background: #fff;
   border-radius: 18px;
   box-shadow: 0 18px 40px rgba(30, 60, 90, 0.12);
@@ -127,6 +127,7 @@ th {
 </style>
 </head>
 <body>
+<%@ include file="topMenu.jspf" %>
 <div class="detail-wrap">
   <h2>게시글 상세</h2>
   <table>
