@@ -170,7 +170,7 @@ a:hover {
 							<c:set var="number" value="${number - 1}" />
 						</td>
 						<td>
-							<a href="contentForm?num=${article.num}&pageNum=${pageNum}&number=${number + 1}">
+							<a href="${pageContext.request.contextPath}/contentForm?num=${article.num}&pageNum=${pageNum}&number=${number + 1}">
 								<c:if test="${article.ref_level > 1}">
 									<c:set var="wid" value="${(article.ref_level - 1) * 10}" />
 									<img src="${project}imgs/level.gif" border="0" width="${wid}" height="15" />
