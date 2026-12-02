@@ -11,6 +11,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import spring.mvc.boardMy.command.CommentWriteHandler;
 import spring.mvc.boardMy.command.ContentFormHandler;
 import spring.mvc.boardMy.command.DeleteFormHandler;
 import spring.mvc.boardMy.command.DeleteProHandler;
@@ -36,6 +37,7 @@ public class BFrontController {
 	@Autowired WriteFormHandler writeformhandler;
 	@Autowired WriteProHandler writeprohandler;
 	@Autowired ContentFormHandler contentformhandler;
+	@Autowired CommentWriteHandler commentwritehandler;
 	@Autowired ModifyFormHandler modifyformhandler;
 	@Autowired ModifyViewHandler modifyviewhandler;
 	@Autowired ModifyProHandler modifyprohandler;
@@ -55,6 +57,8 @@ public class BFrontController {
 	public String writePro(HttpServletRequest req, Model m) { m.addAttribute("request", req); viewPage = writeprohandler.execute(m); return viewPage; }
 	@RequestMapping("/contentForm")
 	public String contentForm(HttpServletRequest req, Model m) { m.addAttribute("request", req); viewPage = contentformhandler.execute(m); return viewPage; }
+	@RequestMapping("/commentWrite")
+	public String commentWrite(HttpServletRequest req, Model m) { m.addAttribute("request", req); viewPage = commentwritehandler.execute(m); return viewPage; }
 	@RequestMapping("/modifyForm")
 	public String modifyForm(HttpServletRequest req, Model m) { m.addAttribute("request", req); viewPage = modifyformhandler.execute(m); return viewPage; }
 	@RequestMapping("/modifyView")

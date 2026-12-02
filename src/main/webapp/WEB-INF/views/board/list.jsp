@@ -1,5 +1,4 @@
-<%@ page language="java" contentType="text/html; charset=UTF-8"
-	pageEncoding="UTF-8"%>
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ include file="setting.jsp" %>
 <!DOCTYPE html>
 <html>
@@ -89,13 +88,19 @@ table {
 th {
   background: #f7f7f7;
   height: 35px;
-  border-bottom: 2px solid #ddd;
+  border: 1px solid #ddd;
 }
 
 td {
   height: 32px;
-  border-bottom: 1px solid #eee;
+  border: 1px solid #eee;
   padding: 5px;
+  text-align: center;
+}
+
+td.subject-cell {
+  text-align: center;
+  padding: 5px 12px;
 }
 
 a {
@@ -107,123 +112,138 @@ a:hover {
   color: #4CAF50;
   font-weight: bold;
 }
+
+.subject-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+
+.subject-wrap {
+  display: inline-flex;
+  align-items: center;
+}
 </style>
 </head>
 <body>
 	<center style="margin-top: 120px;">
-    <div class="board-wrap">
-		<div class="board-header">
-			<div class="board-title">
-				<img src="${pageContext.request.contextPath}/resources/imgs/Board_Subject.png" width="400" height="120" alt="게시판">
-			</div>
-			<div class="auth-links">
-				<c:if test="${empty sessionScope.loginMemberId}">
-					<a href="loginForm?returnUrl=list">로그인</a>
-					<a href="registerForm">회원가입</a>
-				</c:if>
-				<c:if test="${not empty sessionScope.loginMemberId}">
-					<span><b>${sessionScope.loginMemberName}</b>님</span>
-					<a href="logout">로그아웃</a>
-				</c:if>
-			</div>
-		</div>
-		<div style="color: black; text-align: left;">글목록 (글개수:<b>${cnt}</b>)</div>
-		<div class="search-box">
-			<form action="list" method="get">
-				<select name="searchType">
-					<option value="subject" ${searchType == 'subject' ? 'selected' : ''}>제목</option>
-					<option value="writer" ${searchType == 'writer' ? 'selected' : ''}>글쓴이</option>
-					<option value="content" ${searchType == 'content' ? 'selected' : ''}>본문</option>
-				</select>
-				<input type="text" name="keyword" value="${keyword}" placeholder="검색어를 입력하세요">
-				<button type="submit">검색</button>
-				<c:if test="${searching}">
-					<button type="button" onclick="window.location='list'">초기화</button>
-				</c:if>
-			</form>
-		</div>
-		<table>
-			<tr>
-				<th colspan="6" align="right" style="height: 25px;">
+		<div class="board-wrap">
+			<div class="board-header">
+				<div class="board-title">
+					<img src="${pageContext.request.contextPath}/resources/imgs/Board_Subject.png" width="400" height="120" alt="&#xAC8C;&#xC2DC;&#xD310;">
+				</div>
+				<div class="auth-links">
 					<c:if test="${empty sessionScope.loginMemberId}">
-						<a href="loginForm?returnUrl=writeForm">글쓰기</a>
+						<a href="loginForm?returnUrl=list">&#xB85C;&#xADF8;&#xC778;</a>
+						<a href="registerForm">&#xD68C;&#xC6D0;&#xAC00;&#xC785;</a>
 					</c:if>
 					<c:if test="${not empty sessionScope.loginMemberId}">
-						<a href="writeForm">글쓰기</a>
+						<span><b>${sessionScope.loginMemberName}</b>&#xB2D8;</span>
+						<a href="logout">&#xB85C;&#xADF8;&#xC544;&#xC6C3;</a>
 					</c:if>
-				</th>
-			</tr>
-			<tr>
-				<th style="width: 40px;">번호</th>
-				<th style="width: 460px;">제목</th>
-				<th style="width: 50px;">작성자</th>
-				<th style="width: 60px;">작성일</th>
-				<th style="width: 50px;">조회수</th>
-				<th style="width: 80px;">IP</th>
-			</tr>
+				</div>
+			</div>
 
-			<c:if test="${cnt > 0}">
-				<c:forEach var="article" items="${dtos}">
-					<tr>
-						<td style="text-align: center;">
-							${number}
-							<c:set var="number" value="${number - 1}" />
-						</td>
-						<td>
-							<a href="${pageContext.request.contextPath}/contentForm?num=${article.num}&pageNum=${pageNum}&number=${number + 1}">
-								<c:if test="${article.ref_level > 1}">
-									<c:set var="wid" value="${(article.ref_level - 1) * 10}" />
-									<img src="${project}imgs/level.gif" border="0" width="${wid}" height="15" />
-								</c:if>
-								<c:if test="${article.ref_level > 0}">
-									<img src="${project}imgs/re.gif" border="0" width="20" height="15" />
-								</c:if>
-								${article.subject}
-								<c:if test="${article.readCnt > 10}">
-									<img src="${project}imgs/hot.gif" border="0" width="20" height="15" />
-								</c:if>
-							</a>
-						</td>
-						<td>${article.writer}</td>
-						<td><fmt:formatDate type="both" pattern="yyyy-MM-dd HH:mm" value="${article.reg_date}" /></td>
-						<td>${article.readCnt}</td>
-						<td>${article.ip}</td>
-					</tr>
-				</c:forEach>
-			</c:if>
+			<div style="color: black; text-align: left;">&#xAE00;&#xBAA9;&#xB85D; (&#xAE00;&#xAC1C;&#xC218;:<b>${cnt}</b>)</div>
 
-			<c:if test="${cnt == 0}">
+			<div class="search-box">
+				<form action="list" method="get">
+					<select name="searchType">
+						<option value="subject" ${searchType == 'subject' ? 'selected' : ''}>&#xC81C;&#xBAA9;</option>
+						<option value="writer" ${searchType == 'writer' ? 'selected' : ''}>&#xC791;&#xC131;&#xC790;</option>
+						<option value="content" ${searchType == 'content' ? 'selected' : ''}>&#xB0B4;&#xC6A9;</option>
+					</select>
+					<input type="text" name="keyword" value="${keyword}" placeholder="&#xAC80;&#xC0C9;&#xC5B4;&#xB97C; &#xC785;&#xB825;&#xD574; &#xC8FC;&#xC138;&#xC694;.">
+					<button type="submit">&#xAC80;&#xC0C9;</button>
+					<c:if test="${searching}">
+						<button type="button" onclick="window.location='list'">&#xCD08;&#xAE30;&#xD654;</button>
+					</c:if>
+				</form>
+			</div>
+
+			<table>
 				<tr>
-					<td colspan="6" align="center" style="height: 40px;">
-						검색 결과가 없습니다.
-					</td>
+					<th colspan="6" align="right" style="height: 25px;">
+						<c:if test="${empty sessionScope.loginMemberId}">
+							<a href="loginForm?returnUrl=writeForm">&#xAE00;&#xC4F0;&#xAE30;</a>
+						</c:if>
+						<c:if test="${not empty sessionScope.loginMemberId}">
+							<a href="writeForm">&#xAE00;&#xC4F0;&#xAE30;</a>
+						</c:if>
+					</th>
 				</tr>
-			</c:if>
-		</table>
-		
-		<div style="color:black; margin-top: 10px;">
-		<c:if test="${cnt > 0}">
-			<c:if test="${startPage > pageBlock}">
-				<a href="list?pageNum=1${searchQuery}">[맨앞]</a>
-				<a href="list?pageNum=${startPage - pageBlock}${searchQuery}">[이전]</a>
-			</c:if>
-		
-			<c:forEach var="i" begin="${startPage}" end="${endPage}">
-				<c:if test="${i == currentPage}">
-					<b>[${i}]</b>
+				<tr>
+					<th style="width: 50px;">&#xBC88;&#xD638;</th>
+					<th style="width: 460px;">&#xC81C;&#xBAA9;</th>
+					<th style="width: 80px;">&#xC791;&#xC131;&#xC790;</th>
+					<th style="width: 130px;">&#xC791;&#xC131;&#xC77C;</th>
+					<th style="width: 70px;">&#xC870;&#xD68C;&#xC218;</th>
+					<th style="width: 110px;">IP</th>
+				</tr>
+
+				<c:if test="${cnt > 0}">
+					<c:forEach var="article" items="${dtos}">
+						<tr>
+							<td>${number}<c:set var="number" value="${number - 1}" /></td>
+							<td class="subject-cell">
+								<c:url var="detailUrl" value="/contentForm">
+									<c:param name="num" value="${article.num}" />
+									<c:param name="pageNum" value="${pageNum}" />
+									<c:param name="number" value="${number + 1}" />
+								</c:url>
+								<c:url var="loginDetailUrl" value="/loginForm">
+									<c:param name="returnUrl" value="contentForm?num=${article.num}&pageNum=${pageNum}&number=${number + 1}" />
+								</c:url>
+								<div class="subject-wrap" style="margin-left:${article.ref_level * 28}px;">
+									<a class="subject-link" href="${empty sessionScope.loginMemberId ? loginDetailUrl : detailUrl}">
+										<c:if test="${article.ref_level > 0}">
+											<img src="${project}imgs/re.gif" border="0" width="20" height="15" />
+											<span>RE : </span>
+										</c:if>
+										<span>${article.subject}</span>
+										<c:if test="${article.readCnt > 10}">
+											<img src="${project}imgs/hot.gif" border="0" width="20" height="15" />
+										</c:if>
+									</a>
+								</div>
+							</td>
+							<td>${article.writer}</td>
+							<td><fmt:formatDate type="both" pattern="yyyy-MM-dd HH:mm" value="${article.reg_date}" /></td>
+							<td>${article.readCnt}</td>
+							<td>${article.ip}</td>
+						</tr>
+					</c:forEach>
 				</c:if>
-				<c:if test="${i != currentPage}">
-					<a href="list?pageNum=${i}${searchQuery}">[${i}]</a>
+
+				<c:if test="${cnt == 0}">
+					<tr>
+						<td colspan="6" align="center" style="height: 40px;">&#xAC80;&#xC0C9; &#xACB0;&#xACFC;&#xAC00; &#xC5C6;&#xC2B5;&#xB2C8;&#xB2E4;.</td>
+					</tr>
 				</c:if>
-			</c:forEach>
+			</table>
 			
-			<c:if test="${pageCount > endPage}">
-				<a href="list?pageNum=${startPage + pageBlock}${searchQuery}">[다음]</a>
-				<a href="list?pageNum=${pageCount}${searchQuery}">[맨뒤]</a>
-			</c:if>
-		</c:if>
+			<div style="color:black; margin-top: 10px;">
+				<c:if test="${cnt > 0}">
+					<c:if test="${startPage > pageBlock}">
+						<a href="list?pageNum=1${searchQuery}">[&#xCC98;&#xC74C;]</a>
+						<a href="list?pageNum=${startPage - pageBlock}${searchQuery}">[&#xC774;&#xC804;]</a>
+					</c:if>
+					<c:forEach var="i" begin="${startPage}" end="${endPage}">
+						<c:if test="${i == currentPage}">
+							<b>[${i}]</b>
+						</c:if>
+						<c:if test="${i != currentPage}">
+							<a href="list?pageNum=${i}${searchQuery}">[${i}]</a>
+						</c:if>
+					</c:forEach>
+					<c:if test="${pageCount > endPage}">
+						<a href="list?pageNum=${startPage + pageBlock}${searchQuery}">[&#xB2E4;&#xC74C;]</a>
+						<a href="list?pageNum=${pageCount}${searchQuery}">[&#xB9C8;&#xC9C0;&#xB9C9;]</a>
+					</c:if>
+				</c:if>
+			</div>
 		</div>
-	</div>
 	</center>
 </body>
 </html>

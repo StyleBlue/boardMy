@@ -1,6 +1,7 @@
 package spring.mvc.boardMy.dao;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 import org.apache.ibatis.session.SqlSession;
@@ -8,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import spring.mvc.boardMy.dto.BoardDTO;
+import spring.mvc.boardMy.dto.CommentDTO;
 
 @Repository
 public class BoardDAOImpl implements BoardDAO {
@@ -111,6 +113,12 @@ public class BoardDAOImpl implements BoardDAO {
 	}
 
 	@Override
+	public List<CommentDTO> getComments(int boardNum) {
+		BoardDAO iDao = this.sqlSession.getMapper(BoardDAO.class);
+		return iDao.getComments(boardNum);
+	}
+
+	@Override
 	public void addReadCnt(int num) {
 		BoardDAO iDao = this.sqlSession.getMapper(BoardDAO.class);
 		iDao.addReadCnt(num);
@@ -126,6 +134,12 @@ public class BoardDAOImpl implements BoardDAO {
 	public int update(BoardDTO bdto) {
 		BoardDAO iDao = this.sqlSession.getMapper(BoardDAO.class);
 		return iDao.update(bdto);
+	}
+
+	@Override
+	public int insertComment(CommentDTO commentDto) {
+		BoardDAO iDao = this.sqlSession.getMapper(BoardDAO.class);
+		return iDao.insertComment(commentDto);
 	}
 
 	@Override
