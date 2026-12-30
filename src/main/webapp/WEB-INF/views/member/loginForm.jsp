@@ -55,7 +55,7 @@ body {
     <input type="text" name="member_id" placeholder="아이디" value="${member_id}">
     <input type="password" name="passwd" placeholder="비밀번호">
     <button type="submit">로그인</button>
-    <a class="button-link" href="list" style="background:#7d8794;">목록</a>
+    <a class="button-link" href="${pageContext.request.contextPath}/" style="background:#7d8794;">목록</a>
   </form>
   <div style="margin-top:14px;">
     회원이 아니면 <a class="sub-link" href="registerForm">회원가입</a>

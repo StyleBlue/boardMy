@@ -64,7 +64,7 @@ body {
     <div class="auth-actions">
       <button type="submit">가입하기</button>
       <a class="button-link" href="loginForm" style="background:#7d8794;">로그인</a>
-      <button type="button" onclick="window.location='${pageContext.request.contextPath}/list'" style="background:#4CAF50;">목록으로 가기</button>
+      <button type="button" onclick="window.location='${pageContext.request.contextPath}/'" style="background:#4CAF50;">목록으로 가기</button>
     </div>
   </form>
 </div>
