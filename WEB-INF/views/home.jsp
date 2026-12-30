@@ -56,9 +56,9 @@ input{width:100%}section{gap:10px}.card{padding:12px}.card img{height:26vw;margi
 <p>1/32 스케일 · MA 섀시 · AA 건전지 2개</p>
 <img src="${pageContext.request.contextPath}/resources/mini4wd/18646.jpg" alt="DCR-01">
 </a>
-<div class="controls"><button aria-label="이전 상품">←</button><span>01 / 06</span><button aria-label="다음 상품">→</button></div>
+<div class="controls"><button aria-label="이전 상품">←</button><span>01 / <%=String.format("%02d", cars.length)%></span><button aria-label="다음 상품">→</button></div>
 </div>
-<div class="bar" id="catalog"><h2>미니카 상품목록 <span>6</span></h2>
+<div class="bar" id="catalog"><h2>미니카 상품목록 <span><%=cars.length%></span></h2>
 <input type="search" aria-label="상품 검색" placeholder="모델명 또는 품번 검색"></div>
 <section aria-label="상품목록">
 <% for (Car car : cars) { %>
@@ -86,7 +86,7 @@ document.querySelectorAll('.controls button').forEach((button,i) => {
     feature.querySelector('h1').style.fontSize = card.dataset.model.length > 10 ? 'clamp(24px,3.2vw,42px)' : '';
     feature.querySelector('img').src = card.querySelector('img').src;
     feature.querySelector('img').alt = card.dataset.model;
-    document.querySelector('.controls span').textContent = '0' + (current + 1) + ' / 06';
+    document.querySelector('.controls span').textContent = [current + 1, cards.length].map(n => String(n).padStart(2,"0")).join(" / ");
   };
 });
 const normalize = value => value.toLowerCase().replace(/[\s-]/g,'');

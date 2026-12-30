@@ -16,7 +16,13 @@ private static final Car[] cars = {
     new Car("18642","SPARK ROUGE","스파크 루즈",14900),
     new Car("18645","SILWOLF","실울프",16900),
     new Car("18643","RISE-EMPEROR","라이즈 엠퍼러",17900),
-    new Car("18641","SHOOTING PROUD STAR","슈팅 프라우드 스타",18900)
+    new Car("18641","SHOOTING PROUD STAR","슈팅 프라우드 스타",18900),
+    new Car("18650","DCR-02","데크로스 02",16900),
+    new Car("18648","MAD LASER","매드 레이저",15900),
+    new Car("18653","HEXAGONITE","헥사고나이트",15900),
+    new Car("18659","ESTOURA","에스토라",16900),
+    new Car("18636","HEAT EDGE","히트 엣지",13900),
+    new Car("18660","STIER","스티어",16900)
 };
 private static String won(int amount) {
     return String.format(java.util.Locale.KOREA, "%,d원", amount);
