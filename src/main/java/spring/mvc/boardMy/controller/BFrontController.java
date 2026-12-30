@@ -49,6 +49,8 @@ public class BFrontController {
 	@Autowired RegisterProHandler registerprohandler;
 	@Autowired LogoutHandler logouthandler;
 
+	@RequestMapping("/shop")
+	public String shop() { return "main/shop"; }
 	@RequestMapping("/list")
 	public String list(HttpServletRequest req, Model m) { m.addAttribute("request", req); viewPage = listhandler.execute(m); return viewPage; }
 	@RequestMapping("/writeForm")

@@ -50,7 +50,7 @@ input{width:100%}section{gap:10px}.card{padding:12px}.card img{height:26vw;margi
 <%@ include file="siteMenu.jspf" %>
 <main>
 <div class="hero">
-<a id="feature" href="shop.jsp?id=18646">
+<a id="feature" href="${pageContext.request.contextPath}/shop?id=18646">
 <small>TAMIYA &nbsp; / &nbsp; MINI 4WD PRO</small>
 <h1 aria-live="polite">DCR-01</h1>
 <p>1/32 스케일 · MA 섀시 · AA 건전지 2개</p>
@@ -62,7 +62,7 @@ input{width:100%}section{gap:10px}.card{padding:12px}.card img{height:26vw;margi
 <input type="search" aria-label="상품 검색" placeholder="모델명 또는 품번 검색"></div>
 <section aria-label="상품목록">
 <% for (Car car : cars) { %>
-<a class="card" href="shop.jsp?id=<%=car.id%>" data-model="<%=car.model%>">
+<a class="card" href="${pageContext.request.contextPath}/shop?id=<%=car.id%>" data-model="<%=car.model%>">
 <small>NO. <%=car.id%></small>
 <img src="${pageContext.request.contextPath}/resources/mini4wd/<%=car.id%>.jpg" alt="<%=car.model%>">
 <h3><%=car.name%></h3><p>MA 섀시 · AA 건전지 2개</p>

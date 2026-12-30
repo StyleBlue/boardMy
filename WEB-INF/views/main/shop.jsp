@@ -1,6 +1,6 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" import="java.util.*" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-<%@ include file="WEB-INF/views/catalog.jspf" %>
+<%@ include file="../catalog.jspf" %>
 <%
 response.setHeader("Cache-Control", "no-store");
 String id = request.getParameter("id");
@@ -11,7 +11,9 @@ if (id != null && selected == null) {
     return;
 }
 boolean loggedIn = session.getAttribute("loginMemberId") != null;
-String loginUrl = "loginForm?returnUrl=" + java.net.URLEncoder.encode(selected == null ? "/shop.jsp" : "/shop.jsp?id=" + id, "UTF-8");
+String root = request.getContextPath();
+String shopUrl = root + "/shop";
+String loginUrl = root + "/loginForm?returnUrl=" + java.net.URLEncoder.encode(selected == null ? "/shop" : "/shop?id=" + id, "UTF-8");
 if (!loggedIn && "POST".equals(request.getMethod())) {
     response.sendRedirect(loginUrl);
     return;
@@ -48,7 +50,7 @@ synchronized (session) {
             int n = Integer.parseInt(qty);
             if ("add".equals(action) && cart.containsKey(id)) n += cart.get(id);
             if (n > 99) {
-                response.sendRedirect("shop.jsp?limit=1");
+                response.sendRedirect(shopUrl + "?limit=1");
                 return;
             }
             cart.put(id,n);
@@ -57,11 +59,11 @@ synchronized (session) {
         for (int n : cart.values()) count += n;
         session.setAttribute("miniCart",cart);
         session.setAttribute("cartCount",count);
-        response.sendRedirect("shop.jsp");
+        response.sendRedirect(shopUrl);
         return;
     }
 }
-pageContext.setAttribute("menuPage", selected == null ? "/shop.jsp" : "/shop.jsp?id=" + id);
+pageContext.setAttribute("menuPage", selected == null ? "/shop" : "/shop?id=" + id);
 %>
 <!doctype html>
 <html lang="ko">
@@ -69,16 +71,16 @@ pageContext.setAttribute("menuPage", selected == null ? "/shop.jsp" : "/shop.jsp
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><%=selected == null ? "장바구니" : selected.name%> | PIT LANE</title>
-<link rel="stylesheet" href="resources/siteMenu.css">
-<link rel="stylesheet" href="resources/shop.css">
+<link rel="stylesheet" href="<%=root%>/resources/siteMenu.css">
+<link rel="stylesheet" href="<%=root%>/resources/shop.css">
 </head>
 <body>
-<%@ include file="WEB-INF/views/siteMenu.jspf" %>
+<%@ include file="../siteMenu.jspf" %>
 <main>
-<a class="back" href="./#catalog">← 상품목록으로</a>
+<a class="back" href="<%=root%>/#catalog">← 상품목록으로</a>
 <% if (selected != null) { %>
 <article>
-<img src="resources/mini4wd/<%=id%>.jpg" alt="<%=selected.name%>">
+<img src="<%=root%>/resources/mini4wd/<%=id%>.jpg" alt="<%=selected.name%>">
 <div>
 <small>TAMIYA MINI 4WD PRO　/　NO. <%=id%></small>
 <h1><%=selected.name%></h1>
@@ -90,7 +92,7 @@ pageContext.setAttribute("menuPage", selected == null ? "/shop.jsp" : "/shop.jsp
 <dt>전원</dt><dd>AA 건전지 2개 (별매)</dd>
 </dl>
 <% if (loggedIn) { %>
-<form method="post" action="shop.jsp">
+<form method="post" action="<%=shopUrl%>">
 <input type="hidden" name="token" value="<%=token%>">
 <input type="hidden" name="id" value="<%=id%>">
 <div class="line">
@@ -132,10 +134,10 @@ quantity.oninput = () => {
         int n = cart.get(car.id);
         total += n * car.price;
 %>
-<form method="post" action="shop.jsp" class="row">
+<form method="post" action="<%=shopUrl%>" class="row">
 <input type="hidden" name="token" value="<%=token%>">
 <input type="hidden" name="id" value="<%=car.id%>">
-<a href="shop.jsp?id=<%=car.id%>"><img src="resources/mini4wd/<%=car.id%>.jpg" alt=""><span><%=car.name%><small>개당 <%=won(car.price)%></small></span></a>
+<a href="<%=shopUrl%>?id=<%=car.id%>"><img src="<%=root%>/resources/mini4wd/<%=car.id%>.jpg" alt=""><span><%=car.name%><small>개당 <%=won(car.price)%></small></span></a>
 <div>
 <input type="number" aria-label="<%=car.name%> 수량" name="qty" min="1" max="99" required value="<%=n%>">
 <button name="action" value="update">변경</button>

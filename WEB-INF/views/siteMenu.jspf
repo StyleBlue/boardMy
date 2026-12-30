@@ -3,8 +3,8 @@
   <nav aria-label="상단 메뉴">
     <a class="pit-logo" href="<c:url value='/' />">PIT LANE</a>
     <a href="<c:url value='/' />#catalog" aria-current="${menuPage eq '/' ? 'page' : 'false'}">상품목록</a>
-    <a href="<c:url value='/list' />" aria-current="${menuPage eq '/list' ? 'page' : 'false'}">게시판</a>
-    <a href="${pageContext.request.contextPath}/shop.jsp" aria-current="${menuPage eq '/shop.jsp' ? 'page' : 'false'}">장바구니 (${empty sessionScope.cartCount ? 0 : sessionScope.cartCount})</a>
+    <a href="<c:url value='/list' />" aria-current="${menuPage eq '/list' ? 'page' : 'false'}">문의 게시판</a>
+    <a href="${pageContext.request.contextPath}/shop" aria-current="${menuPage eq '/shop' ? 'page' : 'false'}">장바구니 (${empty sessionScope.cartCount ? 0 : sessionScope.cartCount})</a>
     <div class="pit-account">
       <c:choose>
         <c:when test="${empty sessionScope.loginMemberId}">
