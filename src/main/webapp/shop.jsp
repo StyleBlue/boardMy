@@ -10,6 +10,12 @@ if (id != null && selected == null) {
     response.sendError(404);
     return;
 }
+boolean loggedIn = session.getAttribute("loginMemberId") != null;
+String loginUrl = "loginForm?returnUrl=" + java.net.URLEncoder.encode(selected == null ? "/shop.jsp" : "/shop.jsp?id=" + id, "UTF-8");
+if (!loggedIn && "POST".equals(request.getMethod())) {
+    response.sendRedirect(loginUrl);
+    return;
+}
 Map<String,Integer> cart;
 String token;
 synchronized (session) {
@@ -83,6 +89,7 @@ pageContext.setAttribute("menuPage", selected == null ? "/shop.jsp" : "/shop.jsp
 <dt>섀시</dt><dd>MA · 사륜구동</dd>
 <dt>전원</dt><dd>AA 건전지 2개 (별매)</dd>
 </dl>
+<% if (loggedIn) { %>
 <form method="post" action="shop.jsp">
 <input type="hidden" name="token" value="<%=token%>">
 <input type="hidden" name="id" value="<%=id%>">
@@ -92,9 +99,13 @@ pageContext.setAttribute("menuPage", selected == null ? "/shop.jsp" : "/shop.jsp
 </div>
 <button name="action" value="add">장바구니에 담기</button>
 </form>
+<% } else { %>
+<a class="login" href="<%=loginUrl%>">로그인하고 장바구니에 담기</a>
+<% } %>
 <a class="source" href="https://www.tamiya.com/english/products/<%=id%>/index.html">타미야 공식 제품 정보 ↗</a>
 </div>
 </article>
+<% if (loggedIn) { %>
 <script>
 const quantity = document.querySelector('[name=qty]');
 quantity.oninput = () => {
@@ -102,13 +113,17 @@ quantity.oninput = () => {
     ? (<%=selected.price%> * quantity.valueAsNumber).toLocaleString('ko-KR') + '원' : '수량을 확인해 주세요';
 };
 </script>
+<% } %>
 <% } else { %>
 <h1>장바구니</h1>
 <% if (request.getParameter("limit") != null) { %>
 <p role="alert">상품별 최대 수량은 99개입니다. 추가하려던 수량은 반영되지 않았습니다.</p>
 <% } %>
 <section>
-<% if (cart.isEmpty()) { %>
+<% if (!loggedIn) { %>
+<p>장바구니는 로그인한 회원만 이용할 수 있습니다.</p>
+<a class="login" href="<%=loginUrl%>">로그인</a>
+<% } else if (cart.isEmpty()) { %>
 <p>장바구니가 비어 있습니다.</p>
 <% } else {
     int total = 0;

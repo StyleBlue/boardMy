@@ -36,3 +36,5 @@ footer { margin:24px 0; line-height:1.7 }
   .row b { margin-left:auto }
   strong { font-size:22px }
 }
+.login { display:block; padding:16px; border-radius:8px; background:#d82919; color:white; font-weight:bold; text-align:center }
+.login:hover { background:#b41c0f }
