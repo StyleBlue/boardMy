@@ -1,6 +1,14 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" import="java.util.*" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ include file="../catalog.jspf" %>
+<%!
+private static void saveCart(HttpSession session, Map<String,Integer> cart) {
+    int count = 0;
+    for (int n : cart.values()) count += n;
+    session.setAttribute("miniCart",cart);
+    session.setAttribute("cartCount",count);
+}
+%>
 <%
 response.setHeader("Cache-Control", "no-store");
 String id = request.getParameter("id");
@@ -15,6 +23,14 @@ String root = request.getContextPath();
 String shopUrl = root + "/shop";
 String loginUrl = root + "/loginForm?returnUrl=" + java.net.URLEncoder.encode(selected == null ? "/shop" : "/shop?id=" + id, "UTF-8");
 if (!loggedIn && "POST".equals(request.getMethod())) {
+    // Remember the chosen item so it can be added once the guest has logged in or signed up.
+    String guestToken = (String) session.getAttribute("cartToken");
+    String guestQty = request.getParameter("qty");
+    if (selected != null && "add".equals(request.getParameter("action")) && guestQty != null && guestQty.matches("[1-9][0-9]?")
+            && guestToken != null && guestToken.equals(request.getParameter("token"))) {
+        session.setAttribute("pendingCart", new String[] {id, guestQty});
+        loginUrl = root + "/loginForm?returnUrl=" + java.net.URLEncoder.encode("/shop?pending=1", "UTF-8");
+    }
     response.sendRedirect(loginUrl);
     return;
 }
@@ -28,6 +44,22 @@ synchronized (session) {
     }
     cart = (Map<String,Integer>) session.getAttribute("miniCart");
     if (cart == null) cart = new HashMap<String,Integer>();
+    if (loggedIn && "GET".equals(request.getMethod()) && "1".equals(request.getParameter("pending"))) {
+        String[] pending = (String[]) session.getAttribute("pendingCart");
+        session.removeAttribute("pendingCart");
+        boolean over = false;
+        if (pending != null) {
+            cart = new HashMap<String,Integer>(cart);
+            int n = Integer.parseInt(pending[1]) + (cart.containsKey(pending[0]) ? cart.get(pending[0]) : 0);
+            over = n > 99;
+            if (!over) {
+                cart.put(pending[0],n);
+                saveCart(session,cart);
+            }
+        }
+        response.sendRedirect(over ? shopUrl + "?limit=1" : "home".equals(request.getParameter("next")) ? root + "/" : shopUrl);
+        return;
+    }
     if ("POST".equals(request.getMethod())) {
         if (!token.equals(request.getParameter("token"))) {
             response.sendError(403);
@@ -55,10 +87,7 @@ synchronized (session) {
             }
             cart.put(id,n);
         }
-        int count = 0;
-        for (int n : cart.values()) count += n;
-        session.setAttribute("miniCart",cart);
-        session.setAttribute("cartCount",count);
+        saveCart(session,cart);
         response.sendRedirect(shopUrl);
         return;
     }
@@ -91,7 +120,6 @@ pageContext.setAttribute("menuPage", selected == null ? "/shop" : "/shop?id=" + 
 <dt>섀시</dt><dd>MA · 사륜구동</dd>
 <dt>전원</dt><dd>AA 건전지 2개 (별매)</dd>
 </dl>
-<% if (loggedIn) { %>
 <form method="post" action="<%=shopUrl%>">
 <input type="hidden" name="token" value="<%=token%>">
 <input type="hidden" name="id" value="<%=id%>">
@@ -99,15 +127,11 @@ pageContext.setAttribute("menuPage", selected == null ? "/shop" : "/shop?id=" + 
 <label>수량 <input type="number" name="qty" min="1" max="99" value="1" required></label>
 <output><%=won(selected.price)%></output>
 </div>
-<button name="action" value="add">장바구니에 담기</button>
+<button name="action" value="add"><%=loggedIn ? "장바구니에 담기" : "로그인하고 장바구니에 담기"%></button>
 </form>
-<% } else { %>
-<a class="login" href="<%=loginUrl%>">로그인하고 장바구니에 담기</a>
-<% } %>
 <a class="source" href="https://www.tamiya.com/english/products/<%=id%>/index.html">타미야 공식 제품 정보 ↗</a>
 </div>
 </article>
-<% if (loggedIn) { %>
 <script>
 const quantity = document.querySelector('[name=qty]');
 quantity.oninput = () => {
@@ -115,7 +139,6 @@ quantity.oninput = () => {
     ? (<%=selected.price%> * quantity.valueAsNumber).toLocaleString('ko-KR') + '원' : '수량을 확인해 주세요';
 };
 </script>
-<% } %>
 <% } else { %>
 <h1>장바구니</h1>
 <% if (request.getParameter("limit") != null) { %>

@@ -1,5 +1,7 @@
 package spring.mvc.boardMy.command;
 
+import java.io.UnsupportedEncodingException;
+import java.net.URLEncoder;
 import java.sql.Timestamp;
 import java.util.Map;
 
@@ -27,20 +29,24 @@ public class RegisterProHandler implements CommandHandler {
 		String memberName = safe(req.getParameter("member_name"));
 		String passwd = safe(req.getParameter("passwd"));
 		String passwdConfirm = safe(req.getParameter("passwd_confirm"));
+		String returnUrl = safe(req.getParameter("returnUrl"));
 
 		if (memberId.isEmpty() || memberName.isEmpty() || passwd.isEmpty() || passwdConfirm.isEmpty()) {
+			m.addAttribute("returnUrl", returnUrl);
 			m.addAttribute("member_id", memberId);
 			m.addAttribute("member_name", memberName);
 			m.addAttribute("error", "모든 항목을 입력하세요.");
 			return "/member/registerForm";
 		}
 		if (!passwd.equals(passwdConfirm)) {
+			m.addAttribute("returnUrl", returnUrl);
 			m.addAttribute("member_id", memberId);
 			m.addAttribute("member_name", memberName);
 			m.addAttribute("error", "비밀번호가 일치하지 않습니다.");
 			return "/member/registerForm";
 		}
 		if (mdao.idCheck(memberId) > 0) {
+			m.addAttribute("returnUrl", returnUrl);
 			m.addAttribute("member_id", memberId);
 			m.addAttribute("member_name", memberName);
 			m.addAttribute("error", "이미 사용 중인 아이디입니다.");
@@ -54,7 +60,20 @@ public class RegisterProHandler implements CommandHandler {
 		mdto.setReg_date(new Timestamp(System.currentTimeMillis()));
 		mdao.insert(mdto);
 
-		return "redirect:loginForm?registered=1";
+		// A guest who signed up while adding to the cart goes to the main page after login.
+		if ("/shop?pending=1".equals(returnUrl)) {
+			returnUrl += "&next=home";
+		}
+
+		return "redirect:loginForm?registered=1" + (returnUrl.isEmpty() ? "" : "&returnUrl=" + encode(returnUrl));
+	}
+
+	private String encode(String value) {
+		try {
+			return URLEncoder.encode(value, "UTF-8");
+		} catch (UnsupportedEncodingException e) {
+			throw new IllegalStateException("UTF-8 not available", e);
+		}
 	}
 
 	private String safe(String value) {

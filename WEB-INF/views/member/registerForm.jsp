@@ -57,13 +57,15 @@ body {
     <div class="message">${error}</div>
   </c:if>
   <form name="registerform" action="registerPro" method="post" onsubmit="return registerCheck()">
+    <input type="hidden" name="returnUrl" value="<c:out value='${returnUrl}'/>">
     <input type="text" name="member_id" placeholder="아이디" value="${member_id}">
     <input type="text" name="member_name" placeholder="이름" value="${member_name}">
     <input type="password" name="passwd" placeholder="비밀번호">
     <input type="password" name="passwd_confirm" placeholder="비밀번호 확인">
     <div class="auth-actions">
       <button type="submit">가입하기</button>
-      <a class="button-link" href="loginForm" style="background:#7d8794;">로그인</a>
+      <c:url var="loginUrl" value="/loginForm"><c:param name="returnUrl" value="${returnUrl}"/></c:url>
+      <a class="button-link" href="<c:out value='${loginUrl}'/>" style="background:#7d8794;">로그인</a>
       <button type="button" onclick="window.location='${pageContext.request.contextPath}/'" style="background:#4CAF50;">목록으로 가기</button>
     </div>
   </form>
