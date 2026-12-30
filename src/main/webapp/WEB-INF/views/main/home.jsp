@@ -1,6 +1,6 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-<%@ include file="catalog.jspf" %>
+<%@ include file="../catalog.jspf" %>
 <!doctype html>
 <html lang="ko">
 <head>
@@ -47,7 +47,7 @@ input{width:100%}section{gap:10px}.card{padding:12px}.card img{height:26vw;margi
 </head>
 <body>
 <c:set var="menuPage" value="/" />
-<%@ include file="siteMenu.jspf" %>
+<%@ include file="../siteMenu.jspf" %>
 <main>
 <div class="hero">
 <a id="feature" href="${pageContext.request.contextPath}/shop?id=18646">
