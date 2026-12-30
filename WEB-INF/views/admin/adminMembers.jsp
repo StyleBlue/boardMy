@@ -98,7 +98,7 @@ request.setAttribute("adminPage","members");
 <link rel="stylesheet" href="${pageContext.request.contextPath}/resources/inquiries.css">
 </head>
 <body>
-<%@ include file="WEB-INF/views/adminMenu.jspf" %>
+<%@ include file="../adminMenu.jspf" %>
 <main>
 <c:choose>
 <c:when test="${empty person}">

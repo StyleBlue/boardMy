@@ -54,6 +54,10 @@ public class BFrontController {
 	public String home() { return "main/home"; }
 	@RequestMapping("/shop")
 	public String shop() { return "main/shop"; }
+	@RequestMapping("/admin")
+	public String admin() { return "admin/admin"; }
+	@RequestMapping("/admin/members")
+	public String adminMembers() { return "admin/adminMembers"; }
 	@RequestMapping("/list")
 	public String list(HttpServletRequest req, Model m) { m.addAttribute("request", req); viewPage = listhandler.execute(m); return viewPage; }
 	@RequestMapping("/writeForm")

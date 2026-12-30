@@ -25,22 +25,6 @@
 		<load-on-startup>1</load-on-startup>
 	</servlet>
 		
-    <servlet>
-        <servlet-name>inquiryAdmin</servlet-name>
-        <jsp-file>/admin.jsp</jsp-file>
-    </servlet>
-    <servlet-mapping>
-        <servlet-name>inquiryAdmin</servlet-name>
-        <url-pattern>/admin</url-pattern>
-    </servlet-mapping>
-    <servlet>
-        <servlet-name>memberAdmin</servlet-name>
-        <jsp-file>/adminMembers.jsp</jsp-file>
-    </servlet>
-    <servlet-mapping>
-        <servlet-name>memberAdmin</servlet-name>
-        <url-pattern>/admin/members</url-pattern>
-    </servlet-mapping>
 	<servlet-mapping>
 		<servlet-name>appServlet</servlet-name>
 		<url-pattern>/</url-pattern>

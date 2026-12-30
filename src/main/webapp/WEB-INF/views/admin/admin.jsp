@@ -40,7 +40,7 @@ if ("POST".equals(request.getMethod())) {
     if (body == null || body.trim().isEmpty() || body.length() > 2000) {
         request.setAttribute("problem","답변을 1~2,000자로 입력해 주세요.");
     } else if (store.save(member,id,revision,body.trim())) {
-        response.sendRedirect("admin?id=" + id + "&saved=1");
+        response.sendRedirect(request.getContextPath() + "/admin?id=" + id + "&saved=1");
         return;
     } else {
         response.setStatus(409);
@@ -68,18 +68,18 @@ request.setAttribute("adminPage","inquiries");
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>문의 관리 | PIT LANE</title>
-<link rel="stylesheet" href="resources/inquiries.css">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/resources/inquiries.css">
 </head>
 <body>
-<%@ include file="WEB-INF/views/adminMenu.jspf" %>
+<%@ include file="../adminMenu.jspf" %>
 <main>
 <c:set var="waiting" value="${stats.TOTAL - stats.DONE_COUNT}"/>
-<c:set var="queue" value="admin?filter=${filter}&amp;p=${current}"/>
+<c:set var="queue" value="${pageContext.request.contextPath}/admin?filter=${filter}&amp;p=${current}"/>
 <c:choose>
 <c:when test="${empty inquiry}">
 <h1>문의 관리</h1>
 <div class="tabs">
-<a href="admin" aria-current="${filter == 'all'}">전체 문의 <b>${stats.TOTAL}</b></a>
+<a href="${pageContext.request.contextPath}/admin" aria-current="${filter == 'all'}">전체 문의 <b>${stats.TOTAL}</b></a>
 <a href="?filter=open" aria-current="${filter == 'open'}">답변 대기 <b>${waiting}</b></a>
 <a href="?filter=done" aria-current="${filter == 'done'}">답변 완료 <b>${stats.DONE_COUNT}</b></a>
 </div>
@@ -107,7 +107,7 @@ request.setAttribute("adminPage","inquiries");
 <h2><c:out value="${inquiry.SUBJECT}"/></h2>
 <time><c:out value="${inquiry.WRITER}"/> · <fmt:formatDate value="${inquiry.REG_DATE}" pattern="yyyy.MM.dd HH:mm"/></time>
 <p><c:out value="${inquiry.CONTENT}"/></p>
-<c:if test="${not empty inquiry.ORG_FILE_NAME}"><a href="download?num=${inquiry.NUM}">첨부파일 · <c:out value="${inquiry.ORG_FILE_NAME}"/></a></c:if>
+<c:if test="${not empty inquiry.ORG_FILE_NAME}"><a href="${pageContext.request.contextPath}/download?num=${inquiry.NUM}">첨부파일 · <c:out value="${inquiry.ORG_FILE_NAME}"/></a></c:if>
 <form method="post" action="${queue}&amp;id=${inquiry.NUM}">
 <input type="hidden" name="token" value="${sessionScope.inquiryToken}">
 <input type="hidden" name="revision" value="${inquiry.REVISION}">
