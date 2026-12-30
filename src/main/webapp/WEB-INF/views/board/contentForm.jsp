@@ -1,8 +1,20 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
-<%@ include file="setting.jsp" %>
+
+<%@ page import="spring.mvc.boardMy.dao.InquiryStore,spring.mvc.boardMy.dto.BoardDTO" %>
+<%
+BoardDTO inquiryPost = (BoardDTO)request.getAttribute("bdto");
+if (inquiryPost != null && inquiryPost.getRef_level() == 0) {
+    InquiryStore inquiries = new InquiryStore();
+    request.setAttribute("official", inquiries.detail(inquiryPost.getNum()));
+    request.setAttribute("canManage", inquiries.isAdmin((String)session.getAttribute("loginMemberId")));
+}
+%>
 <!DOCTYPE html>
 <html>
 <head>
+<%@ include file="setting.jsp" %>
+<title>문의 상세 | PIT LANE</title>
+<link rel="stylesheet" href="${pageContext.request.contextPath}/resources/siteMenu.css">
 <style>
 body {
   margin: 0;
@@ -11,6 +23,8 @@ body {
   background: linear-gradient(180deg, #f7fbf2 0%, #eef4ff 100%);
 }
 .detail-wrap {
+  color:#171d2a;
+  font-size:15px;
   width: 920px;
   margin: 20px auto 80px;
   background: #fff;
@@ -127,9 +141,10 @@ th {
 </style>
 </head>
 <body>
-<%@ include file="topMenu.jspf" %>
+<c:set var="menuPage" value="/list" />
+<%@ include file="../siteMenu.jspf" %>
 <div class="detail-wrap">
-  <h2>게시글 상세</h2>
+  <h2>문의 상세</h2>
   <table>
     <tr>
       <th>글번호</th>
@@ -139,23 +154,23 @@ th {
     </tr>
     <tr>
       <th>작성자</th>
-      <td align="center">${bdto.writer}</td>
+      <td align="center"><c:out value="${bdto.writer}"/></td>
       <th>작성일</th>
       <td><fmt:formatDate type="both" pattern="yyyy-MM-dd HH:mm" value="${bdto.reg_date}" /></td>
     </tr>
     <tr>
       <th>제목</th>
-      <td colspan="3">${bdto.subject}</td>
+      <td colspan="3"><c:out value="${bdto.subject}"/></td>
     </tr>
     <tr>
       <th>내용</th>
-      <td colspan="3" style="white-space: pre-wrap; line-height: 1.7;">${bdto.content}</td>
+      <td colspan="3" style="white-space: pre-wrap; line-height: 1.7;"><c:out value="${bdto.content}"/></td>
     </tr>
     <tr>
       <th>첨부파일</th>
       <td colspan="3">
         <c:if test="${not empty bdto.org_file_name}">
-          <a href="download?num=${bdto.num}">${bdto.org_file_name}</a>
+          <a href="download?num=${bdto.num}"><c:out value="${bdto.org_file_name}"/></a>
           (<fmt:formatNumber value="${bdto.file_size}" pattern="#,##0" /> bytes)
         </c:if>
         <c:if test="${empty bdto.org_file_name}">
@@ -165,10 +180,23 @@ th {
     </tr>
   </table>
 
+  <c:if test="${not empty official}">
+    <section style="margin-top:24px;padding:22px;background:#f1f8f5;border-left:4px solid #187657;color:#163a31;font-size:15px">
+      <strong>고객센터 공식 답변</strong>
+      <c:choose>
+        <c:when test="${official.REVISION > 0}">
+          · <fmt:formatDate value="${official.UPDATED_AT}" pattern="yyyy-MM-dd HH:mm"/>
+          <p style="white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7"><c:out value="${official.BODY}"/></p>
+        </c:when>
+        <c:otherwise><p>답변 대기 중입니다.</p></c:otherwise>
+      </c:choose>
+      <c:if test="${canManage}"><a href="admin?id=${bdto.num}">관리자 답변 작성·수정 ↗</a></c:if>
+    </section>
+  </c:if>
   <div class="action-row">
     <input type="button" value="글수정" onclick="window.location='modifyForm?num=${bdto.num}&pageNum=${pageNum}'">
     <input type="button" value="글삭제" onclick="window.location='deleteForm?num=${bdto.num}&pageNum=${pageNum}'">
-    <input type="button" value="답글쓰기" onclick="window.location='writeForm?num=${bdto.num}&ref=${bdto.ref}&ref_step=${bdto.ref_step}&ref_level=${bdto.ref_level}'">
+    <input type="button" value="일반 답글쓰기" onclick="window.location='writeForm?num=${bdto.num}&ref=${bdto.ref}&ref_step=${bdto.ref_step}&ref_level=${bdto.ref_level}'">
     <input type="button" class="secondary" value="목록" onclick="window.location='list?pageNum=${pageNum}'">
   </div>
 
@@ -193,7 +221,7 @@ th {
       <c:forEach var="comment" items="${commentDtos}">
         <div class="comment-box">
           <div class="comment-meta">
-            <strong>${comment.writer}</strong>
+            <strong><c:out value="${comment.writer}"/></strong>
             <span><fmt:formatDate type="both" pattern="yyyy-MM-dd HH:mm" value="${comment.reg_date}" /></span>
           </div>
           <div class="comment-body"><c:out value="${comment.content}" default="내용 없음" /></div>

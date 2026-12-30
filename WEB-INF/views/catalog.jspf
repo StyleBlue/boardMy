@@ -1,0 +1,24 @@
+<%@ page pageEncoding="UTF-8" %>
+<%!
+private static class Car {
+    final String id, model, name;
+    final int price;
+    Car(String id, String model, String name, int price) {
+        this.id = id;
+        this.model = model;
+        this.name = name;
+        this.price = price;
+    }
+}
+private static final Car[] cars = {
+    new Car("18646","DCR-01","데크로스 01",15900),
+    new Car("18640","RAIKIRI","라이키리",13900),
+    new Car("18642","SPARK ROUGE","스파크 루즈",14900),
+    new Car("18645","SILWOLF","실울프",16900),
+    new Car("18643","RISE-EMPEROR","라이즈 엠퍼러",17900),
+    new Car("18641","SHOOTING PROUD STAR","슈팅 프라우드 스타",18900)
+};
+private static String won(int amount) {
+    return String.format(java.util.Locale.KOREA, "%,d원", amount);
+}
+%>

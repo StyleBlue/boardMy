@@ -1,0 +1,20 @@
+.pit-header { background:white; border-bottom:1px solid #dddfe4; color:#151821; }
+.pit-header nav, .pit-account { display:flex; align-items:center; gap:20px; }
+.pit-header nav {
+  width:min(1160px,92%); min-height:72px; margin:auto;
+  font:bold 14px Arial,"Malgun Gothic",sans-serif;
+}
+.pit-header a { color:inherit; text-decoration:none; }
+.pit-header a:hover, .pit-header [aria-current="page"] { color:#d82919; }
+.pit-header .pit-logo { margin-right:auto; font:italic 1000 25px Arial; letter-spacing:-1.5px; }
+.pit-logo::before {
+  content:""; display:inline-block; width:8px; height:19px; background:#ed3520;
+  transform:skew(-22deg); box-shadow:11px 0 #ed3520; margin:0 20px 0 5px;
+}
+.pit-account { border-left:1px solid #dddfe4; padding-left:20px; }
+.pit-account span { max-width:10em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+@media(max-width:630px) {
+  .pit-header nav { flex-wrap:wrap; gap:12px; font-size:13px; padding:14px 0; }
+  .pit-header .pit-logo { font-size:20px; }
+  .pit-account { width:100%; justify-content:flex-end; border:0; padding:0; gap:12px; }
+}

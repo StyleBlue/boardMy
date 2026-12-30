@@ -1,8 +1,16 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
-<%@ include file="setting.jsp" %>
+<%@ page import="spring.mvc.boardMy.dao.InquiryStore,spring.mvc.boardMy.dto.BoardDTO,java.util.List" %>
+<%
+InquiryStore inquiries = new InquiryStore();
+request.setAttribute("answered", inquiries.statuses((List<BoardDTO>)request.getAttribute("dtos")));
+request.setAttribute("canManage", inquiries.isAdmin((String)session.getAttribute("loginMemberId")));
+%>
 <!DOCTYPE html>
 <html>
 <head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<%@ include file="setting.jsp" %>
+<link rel="stylesheet" href="<c:url value='/resources/siteMenu.css' />">
 <style>
 body {
   margin: 0;
@@ -14,6 +22,8 @@ body {
   background-size: cover;
 }
 
+.answer-state {display:inline-block; padding:5px 9px; border-radius:6px; background:#fff1dd; color:#904008; font-size:13px}
+.answer-state.done {background:#e0f6ed;color:#08614d}
 .board-wrap {
   width: 900px;
   background: rgba(255, 255, 255, 0.95);
@@ -143,29 +153,30 @@ a:hover {
 </style>
 </head>
 <body>
-<%@ include file="topMenu.jspf" %>
+<c:set var="menuPage" value="/list" />
+<%@ include file="../siteMenu.jspf" %>
 	<center style="margin-top: 20px;">
 		<div class="board-wrap">
 			<div class="board-header">
 				<div class="board-title">
 					<img src="${pageContext.request.contextPath}/resources/imgs/inquiry-banner.png" alt="">
-					<h1>문의내역</h1>
+					<h1>고객 문의</h1>
 				</div>
 			</div>
 
 			<div style="color: black; text-align: left;">&#xAE00;&#xBAA9;&#xB85D; (&#xAE00;&#xAC1C;&#xC218;:<b>${cnt}</b>)</div>
 
 			<div class="search-box">
-				<form action="${pageContext.request.contextPath}/" method="get">
+				<form action="${pageContext.request.contextPath}/list" method="get">
 					<select name="searchType">
 						<option value="subject" ${searchType == 'subject' ? 'selected' : ''}>&#xC81C;&#xBAA9;</option>
 						<option value="writer" ${searchType == 'writer' ? 'selected' : ''}>&#xC791;&#xC131;&#xC790;</option>
 						<option value="content" ${searchType == 'content' ? 'selected' : ''}>&#xB0B4;&#xC6A9;</option>
 					</select>
-					<input type="text" name="keyword" value="${keyword}" placeholder="&#xAC80;&#xC0C9;&#xC5B4;&#xB97C; &#xC785;&#xB825;&#xD574; &#xC8FC;&#xC138;&#xC694;.">
+					<input type="text" name="keyword" value="<c:out value='${keyword}'/>" placeholder="&#xAC80;&#xC0C9;&#xC5B4;&#xB97C; &#xC785;&#xB825;&#xD574; &#xC8FC;&#xC138;&#xC694;.">
 					<button type="submit">&#xAC80;&#xC0C9;</button>
 					<c:if test="${searching}">
-						<button type="button" onclick="window.location='/'">&#xCD08;&#xAE30;&#xD654;</button>
+						<button type="button" onclick="window.location='list'">&#xCD08;&#xAE30;&#xD654;</button>
 					</c:if>
 				</form>
 			</div>
@@ -173,11 +184,12 @@ a:hover {
 			<table>
 				<tr>
 					<th colspan="6" align="right" style="height: 25px;">
-						<c:if test="${empty sessionScope.loginMemberId}">
-							<a href="loginForm?returnUrl=writeForm">&#xAE00;&#xC4F0;&#xAE30;</a>
+						<c:if test="${canManage}"><a href="admin">문의 관리 ↗</a>　</c:if>
+                        <c:if test="${empty sessionScope.loginMemberId}">
+							<a href="loginForm?returnUrl=writeForm">문의하기</a>
 						</c:if>
 						<c:if test="${not empty sessionScope.loginMemberId}">
-							<a href="writeForm">&#xAE00;&#xC4F0;&#xAE30;</a>
+							<a href="writeForm">문의하기</a>
 						</c:if>
 					</th>
 				</tr>
@@ -187,7 +199,7 @@ a:hover {
 					<th style="width: 80px;">&#xC791;&#xC131;&#xC790;</th>
 					<th style="width: 130px;">&#xC791;&#xC131;&#xC77C;</th>
 					<th style="width: 70px;">&#xC870;&#xD68C;&#xC218;</th>
-					<th style="width: 110px;">IP</th>
+					<th style="width: 110px;">답변 상태</th>
 				</tr>
 
 				<c:if test="${cnt > 0}">
@@ -209,17 +221,21 @@ a:hover {
 											<img src="${project}imgs/re.gif" border="0" width="20" height="15" />
 											<span>RE : </span>
 										</c:if>
-										<span>${article.subject}</span>
+										<span><c:out value="${article.subject}"/></span>
 										<c:if test="${article.readCnt > 10}">
 											<img src="${project}imgs/hot.gif" border="0" width="20" height="15" />
 										</c:if>
 									</a>
 								</div>
 							</td>
-							<td>${article.writer}</td>
+							<td><c:out value="${article.writer}"/></td>
 							<td><fmt:formatDate type="both" pattern="yyyy-MM-dd HH:mm" value="${article.reg_date}" /></td>
 							<td>${article.readCnt}</td>
-							<td>${article.ip}</td>
+							<td>
+                                <c:if test="${article.ref_level == 0}">
+                                    <span class="answer-state ${answered[article.num] ? 'done' : ''}">${answered[article.num] ? '답변 완료' : '답변 대기'}</span>
+                                </c:if>
+                            </td>
 						</tr>
 					</c:forEach>
 				</c:if>
@@ -234,20 +250,20 @@ a:hover {
 			<div style="color:black; margin-top: 10px;">
 				<c:if test="${cnt > 0}">
 					<c:if test="${startPage > pageBlock}">
-						<a href="${pageContext.request.contextPath}/?pageNum=1${searchQuery}">[&#xCC98;&#xC74C;]</a>
-						<a href="${pageContext.request.contextPath}/?pageNum=${startPage - pageBlock}${searchQuery}">[&#xC774;&#xC804;]</a>
+						<a href="${pageContext.request.contextPath}/list?pageNum=1${searchQuery}">[&#xCC98;&#xC74C;]</a>
+						<a href="${pageContext.request.contextPath}/list?pageNum=${startPage - pageBlock}${searchQuery}">[&#xC774;&#xC804;]</a>
 					</c:if>
 					<c:forEach var="i" begin="${startPage}" end="${endPage}">
 						<c:if test="${i == currentPage}">
 							<b>[${i}]</b>
 						</c:if>
 						<c:if test="${i != currentPage}">
-							<a href="${pageContext.request.contextPath}/?pageNum=${i}${searchQuery}">[${i}]</a>
+							<a href="${pageContext.request.contextPath}/list?pageNum=${i}${searchQuery}">[${i}]</a>
 						</c:if>
 					</c:forEach>
 					<c:if test="${pageCount > endPage}">
-						<a href="${pageContext.request.contextPath}/?pageNum=${startPage + pageBlock}${searchQuery}">[&#xB2E4;&#xC74C;]</a>
-						<a href="${pageContext.request.contextPath}/?pageNum=${pageCount}${searchQuery}">[&#xB9C8;&#xC9C0;&#xB9C9;]</a>
+						<a href="${pageContext.request.contextPath}/list?pageNum=${startPage + pageBlock}${searchQuery}">[&#xB2E4;&#xC74C;]</a>
+						<a href="${pageContext.request.contextPath}/list?pageNum=${pageCount}${searchQuery}">[&#xB9C8;&#xC9C0;&#xB9C9;]</a>
 					</c:if>
 				</c:if>
 			</div>

@@ -1,0 +1,6 @@
+<%@ page pageEncoding="UTF-8" %>
+<header><nav aria-label="관리자 메뉴"><strong>PIT LANE <small>ADMIN</small></strong>
+<a href="${pageContext.request.contextPath}/admin" aria-current="${adminPage eq 'inquiries' ? 'page' : 'false'}">문의 관리</a>
+<a href="${pageContext.request.contextPath}/admin/members" aria-current="${adminPage eq 'members' ? 'page' : 'false'}">회원 관리</a>
+<a href="${pageContext.request.contextPath}/list">고객 게시판 ↗</a>
+<a href="${pageContext.request.contextPath}/logout">로그아웃</a></nav></header>

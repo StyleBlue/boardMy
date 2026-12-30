@@ -1,9 +1,31 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
-<%@ include file="setting.jsp"%>
+
 <!DOCTYPE html>
-<html>
+<html lang="ko">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>문의 작성 | PIT LANE</title>
+<%@ include file="setting.jsp"%>
+<link rel="stylesheet" href="${pageContext.request.contextPath}/resources/siteMenu.css">
+<style>
+body {margin:0;padding:0;color:#171d2a;background:#f4f5f8;font:15px Arial,"Malgun Gothic",sans-serif}
+main {max-width:680px;margin:32px auto;background:white;padding:clamp(16px,4vw,40px);border-radius:16px}
+h2 {color:#171d2a;margin:0 0 12px}
+p {color:#626876;line-height:1.7}
+table {width:100%;border:0;font:inherit}
+th,td {padding:12px 0;border:0;background:white;color:#171d2a}
+th:first-child:not([colspan]) {width:26%;text-align:left}
+main .input {width:100% !important;box-sizing:border-box;padding:10px;font:inherit;height:auto;border:1px solid #d5dbe4;border-radius:7px}
+main .inputButton {width:auto;height:auto;padding:12px 18px;border:0;border-radius:8px;cursor:pointer;background:#eef0f3;color:#151821;font:bold 14px Arial}
+main input[type=submit] {background:#ce301e;color:white}
+</style>
+</head>
 <body onload="writeFocus()">
-	<h2>글쓰기</h2>
+	<c:set var="menuPage" value="/list"/>
+    <%@ include file="../siteMenu.jspf" %>
+    <main>
+    <h2>${num == 0 ? '고객 문의 작성' : '일반 답글 작성'}</h2>
+    <p>등록한 글은 다른 회원도 볼 수 있습니다. 연락처나 주문번호 등 개인정보는 적지 마세요.</p>
 	<form name="writeform" action="writePro" method="post" enctype="multipart/form-data" onsubmit="return writeCheck()">
 		<input type="hidden" name="num" value="${num}">
 		<input type="hidden" name="ref" value="${ref}">
@@ -14,7 +36,7 @@
 			<tr>
 				<th>작성자</th>
 				<td>
-					<input class="input" type="text" name="writer" maxlength="20" style="float:left; width:110px; background:#f4f4f4;" value="${sessionScope.loginMemberName}" readonly>
+					<input class="input" type="text" name="writer" maxlength="20" style="float:left; width:110px; background:#f4f4f4;" value="<c:out value='${sessionScope.loginMemberName}'/>" readonly>
 				</td>
 			</tr>
 			<tr>
@@ -32,7 +54,7 @@
 			<tr>
 				<th>내용</th>
 				<td>
-					<textarea class="input" rows="10" cols="38" name="content"></textarea>
+					<textarea class="input" rows="10" cols="38" name="content" required></textarea>
 				</td>
 			</tr>
 			<tr>
@@ -43,12 +65,13 @@
 			</tr>
 			<tr>
 				<th colspan="2">
-					<input class="inputButton" type="submit" value="작성">
+					<input class="inputButton" type="submit" value="${num == 0 ? '문의 등록' : '답글 등록'}">
 					<input class="inputButton" type="reset" value="취소">
 					<input class="inputButton" type="button" value="목록" onclick="window.location='${pageContext.request.contextPath}/list';">
 				</th>
 			</tr>
 		</table>
 	</form>
+</main>
 </body>
 </html>
