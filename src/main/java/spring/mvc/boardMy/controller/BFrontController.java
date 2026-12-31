@@ -56,6 +56,8 @@ public class BFrontController {
 	public String home() { return "main/home"; }
 	@RequestMapping("/shop")
 	public String shop() { return "main/shop"; }
+	@RequestMapping("/order")
+	public String order() { return "main/order"; }
 	@RequestMapping("/admin")
 	public String admin() { return "admin/admin"; }
 	@RequestMapping("/admin/members")

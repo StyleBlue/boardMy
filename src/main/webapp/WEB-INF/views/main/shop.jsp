@@ -18,22 +18,8 @@ if (id != null && selected == null) {
     response.sendError(404);
     return;
 }
-boolean loggedIn = session.getAttribute("loginMemberId") != null;
 String root = request.getContextPath();
 String shopUrl = root + "/shop";
-String loginUrl = root + "/loginForm?returnUrl=" + java.net.URLEncoder.encode(selected == null ? "/shop" : "/shop?id=" + id, "UTF-8");
-if (!loggedIn && "POST".equals(request.getMethod())) {
-    // Remember the chosen item so it can be added once the guest has logged in or signed up.
-    String guestToken = (String) session.getAttribute("cartToken");
-    String guestQty = request.getParameter("qty");
-    if (selected != null && "add".equals(request.getParameter("action")) && guestQty != null && guestQty.matches("[1-9][0-9]?")
-            && guestToken != null && guestToken.equals(request.getParameter("token"))) {
-        session.setAttribute("pendingCart", new String[] {id, guestQty});
-        loginUrl = root + "/loginForm?returnUrl=" + java.net.URLEncoder.encode("/shop?pending=1", "UTF-8");
-    }
-    response.sendRedirect(loginUrl);
-    return;
-}
 Map<String,Integer> cart;
 String token;
 synchronized (session) {
@@ -44,30 +30,15 @@ synchronized (session) {
     }
     cart = (Map<String,Integer>) session.getAttribute("miniCart");
     if (cart == null) cart = new HashMap<String,Integer>();
-    if (loggedIn && "GET".equals(request.getMethod()) && "1".equals(request.getParameter("pending"))) {
-        String[] pending = (String[]) session.getAttribute("pendingCart");
-        session.removeAttribute("pendingCart");
-        boolean over = false;
-        if (pending != null) {
-            cart = new HashMap<String,Integer>(cart);
-            int n = Integer.parseInt(pending[1]) + (cart.containsKey(pending[0]) ? cart.get(pending[0]) : 0);
-            over = n > 99;
-            if (!over) {
-                cart.put(pending[0],n);
-                saveCart(session,cart);
-            }
-        }
-        response.sendRedirect(over ? shopUrl + "?limit=1" : "home".equals(request.getParameter("next")) ? root + "/" : shopUrl);
-        return;
-    }
     if ("POST".equals(request.getMethod())) {
         if (!token.equals(request.getParameter("token"))) {
-            response.sendError(403);
+            // Usually an expired session, so let the visitor try again on a fresh page.
+            response.sendRedirect(shopUrl + (selected == null ? "?" : "?id=" + id + "&") + "expired=1");
             return;
         }
         String action = request.getParameter("action");
         String qty = request.getParameter("qty");
-        if (selected == null || !("add".equals(action) || "update".equals(action) || "remove".equals(action))) {
+        if (selected == null || !("add".equals(action) || "buy".equals(action) || "update".equals(action) || "remove".equals(action))) {
             response.sendError(400);
             return;
         }
@@ -80,6 +51,10 @@ synchronized (session) {
                 return;
             }
             int n = Integer.parseInt(qty);
+            if ("buy".equals(action)) {
+                response.sendRedirect(root + "/order?id=" + id + "&qty=" + n);
+                return;
+            }
             if ("add".equals(action) && cart.containsKey(id)) n += cart.get(id);
             if (n > 99) {
                 response.sendRedirect(shopUrl + "?limit=1");
@@ -107,6 +82,9 @@ pageContext.setAttribute("menuPage", selected == null ? "/shop" : "/shop?id=" + 
 <%@ include file="../siteMenu.jspf" %>
 <main>
 <a class="back" href="<%=root%>/#catalog">← 상품목록으로</a>
+<% if (request.getParameter("expired") != null) { %>
+<p role="alert">페이지를 연 지 오래되어 처리하지 못했습니다. 다시 시도해 주세요.</p>
+<% } %>
 <% if (selected != null) { %>
 <article>
 <img src="<%=root%>/resources/mini4wd/<%=id%>.jpg" alt="<%=selected.name%>">
@@ -127,7 +105,8 @@ pageContext.setAttribute("menuPage", selected == null ? "/shop" : "/shop?id=" + 
 <label>수량 <input type="number" name="qty" min="1" max="99" value="1" required></label>
 <output><%=won(selected.price)%></output>
 </div>
-<button name="action" value="add"><%=loggedIn ? "장바구니에 담기" : "로그인하고 장바구니에 담기"%></button>
+<button name="action" value="add" class="plain">장바구니에 담기</button>
+<button name="action" value="buy">구매하기</button>
 </form>
 <a class="source" href="https://www.tamiya.com/english/products/<%=id%>/index.html">타미야 공식 제품 정보 ↗</a>
 </div>
@@ -145,10 +124,7 @@ quantity.oninput = () => {
 <p role="alert">상품별 최대 수량은 99개입니다. 추가하려던 수량은 반영되지 않았습니다.</p>
 <% } %>
 <section>
-<% if (!loggedIn) { %>
-<p>장바구니는 로그인한 회원만 이용할 수 있습니다.</p>
-<a class="login" href="<%=loginUrl%>">로그인</a>
-<% } else if (cart.isEmpty()) { %>
+<% if (cart.isEmpty()) { %>
 <p>장바구니가 비어 있습니다.</p>
 <% } else {
     int total = 0;
@@ -170,6 +146,7 @@ quantity.oninput = () => {
 </form>
 <% } %>
 <div class="line">총 상품 금액 <strong><%=won(total)%></strong></div>
+<a class="primary" href="<%=root%>/order">구매하기</a>
 <% } %>
 </section>
 <% } %>

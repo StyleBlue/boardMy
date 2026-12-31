@@ -60,11 +60,6 @@ public class RegisterProHandler implements CommandHandler {
 		mdto.setReg_date(new Timestamp(System.currentTimeMillis()));
 		mdao.insert(mdto);
 
-		// A guest who signed up while adding to the cart goes to the main page after login.
-		if ("/shop?pending=1".equals(returnUrl)) {
-			returnUrl += "&next=home";
-		}
-
 		return "redirect:loginForm?registered=1" + (returnUrl.isEmpty() ? "" : "&returnUrl=" + encode(returnUrl));
 	}
 

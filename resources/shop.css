@@ -22,6 +22,8 @@ button { cursor:pointer; font-weight:bold }
 button:hover { background:#eef0f3 }
 article button { width:100%; padding:16px; background:#d82919; color:white; border:0; margin-top:12px }
 article button:hover { background:#b41c0f }
+article .plain { background:white; color:#d82919; border:1px solid #d82919 }
+article .plain:hover { background:#fdf0ee }
 .row { flex-wrap:wrap; padding:20px 0; border-bottom:1px solid #eee }
 .row a { font-weight:bold }
 .row img { width:110px }
@@ -36,5 +38,5 @@ footer { margin:24px 0; line-height:1.7 }
   .row b { margin-left:auto }
   strong { font-size:22px }
 }
-.login { display:block; padding:16px; border-radius:8px; background:#d82919; color:white; font-weight:bold; text-align:center }
-.login:hover { background:#b41c0f }
+.primary { display:block; padding:16px; border-radius:8px; background:#d82919; color:white; font-weight:bold; text-align:center }
+.primary:hover { background:#b41c0f }
