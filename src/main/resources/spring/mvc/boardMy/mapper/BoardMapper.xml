@@ -14,6 +14,11 @@
 		<result property="ip" column="ip" />
 	</resultMap>
 
+	<!-- Keeps a search from revealing the words in a secret post the viewer cannot open. -->
+	<sql id="readable">
+		AND (secret = 0 OR member_id = #{viewer,jdbcType=VARCHAR} OR #{admin} = 1)
+	</sql>
+
 	<select id="getCount" resultType="int">
 		SELECT count(*) FROM board
 	</select>
@@ -25,12 +30,14 @@
 			<choose>
 				<when test="searchType == 'subject'">
 					subject LIKE '%' || #{keyword} || '%'
+					<include refid="readable" />
 				</when>
 				<when test="searchType == 'writer'">
 					writer LIKE '%' || #{keyword} || '%'
 				</when>
 				<when test="searchType == 'content'">
 					content LIKE '%' || #{keyword} || '%'
+					<include refid="readable" />
 				</when>
 			</choose>
 		</where>
@@ -39,7 +46,7 @@
 	<select id="getArticles" parameterType="Map" resultType="spring.mvc.boardMy.dto.BoardDTO">
 		<![CDATA[
 		SELECT * FROM (SELECT num, writer, passwd, subject, content, readCnt, ref,
-		 ref_step, ref_level, reg_date, ip, rownum rnum FROM (SELECT * FROM board ORDER BY ref DESC, ref_step ASC))
+		 ref_step, ref_level, reg_date, ip, secret, member_id, rownum rnum FROM (SELECT * FROM board ORDER BY ref DESC, ref_step ASC))
 		WHERE rnum >= #{start} AND rnum <= #{end}
 		]]>
 	</select>
@@ -47,7 +54,7 @@
 	<select id="getSearchArticles" parameterType="Map" resultType="spring.mvc.boardMy.dto.BoardDTO">
 		SELECT *
 		FROM (
-			SELECT num, writer, passwd, subject, content, readCnt, ref, ref_step, ref_level, reg_date, ip, rownum rnum
+			SELECT num, writer, passwd, subject, content, readCnt, ref, ref_step, ref_level, reg_date, ip, secret, member_id, rownum rnum
 			FROM (
 				SELECT *
 				FROM board
@@ -55,12 +62,14 @@
 					<choose>
 						<when test="searchType == 'subject'">
 							subject LIKE '%' || #{keyword} || '%'
+							<include refid="readable" />
 						</when>
 						<when test="searchType == 'writer'">
 							writer LIKE '%' || #{keyword} || '%'
 						</when>
 						<when test="searchType == 'content'">
 							content LIKE '%' || #{keyword} || '%'
+							<include refid="readable" />
 						</when>
 					</choose>
 				</where>
@@ -115,8 +124,8 @@
 	</update>
 	
 	<insert id="insert" parameterType="spring.mvc.boardMy.dto.BoardDTO">
-		INSERT INTO board(num, writer, passwd, subject, content, readCnt, ref, ref_step, ref_level, reg_date, ip, org_file_name, stored_file_name, file_size)
-		VALUES(board_seq.nextval, #{writer}, #{passwd}, #{subject}, #{content}, #{readCnt}, #{ref}, #{ref_step}, #{ref_level}, #{reg_date}, #{ip}, #{org_file_name,jdbcType=VARCHAR}, #{stored_file_name,jdbcType=VARCHAR}, #{file_size,jdbcType=NUMERIC})
+		INSERT INTO board(num, writer, passwd, subject, content, readCnt, ref, ref_step, ref_level, reg_date, ip, org_file_name, stored_file_name, file_size, secret, member_id)
+		VALUES(board_seq.nextval, #{writer}, #{passwd}, #{subject}, #{content}, #{readCnt}, #{ref}, #{ref_step}, #{ref_level}, #{reg_date}, #{ip}, #{org_file_name,jdbcType=VARCHAR}, #{stored_file_name,jdbcType=VARCHAR}, #{file_size,jdbcType=NUMERIC}, #{secret}, #{member_id,jdbcType=VARCHAR})
 	</insert>
 
 	<insert id="insertComment" parameterType="spring.mvc.boardMy.dto.CommentDTO">

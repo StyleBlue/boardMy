@@ -25,7 +25,7 @@ main input[type=submit] {background:#ce301e;color:white}
     <%@ include file="../siteMenu.jspf" %>
     <main>
     <h2>${num == 0 ? '고객 문의 작성' : '일반 답글 작성'}</h2>
-    <p>등록한 글은 다른 회원도 볼 수 있습니다. 연락처나 주문번호 등 개인정보는 적지 마세요.</p>
+    <p>비밀글이 아니면 다른 회원도 볼 수 있습니다. 연락처나 주문번호 등 개인정보는 적지 마세요.</p>
 	<form name="writeform" action="writePro" method="post" enctype="multipart/form-data" onsubmit="return writeCheck()">
 		<input type="hidden" name="num" value="${num}">
 		<input type="hidden" name="ref" value="${ref}">
@@ -57,6 +57,14 @@ main input[type=submit] {background:#ce301e;color:white}
 					<textarea class="input" rows="10" cols="38" name="content" required></textarea>
 				</td>
 			</tr>
+			<c:if test="${num == 0}">
+			<tr>
+				<th>공개 설정</th>
+				<td>
+					<label><input type="checkbox" name="secret" value="1"> 🔒 비밀글 (작성자와 관리자만 볼 수 있습니다)</label>
+				</td>
+			</tr>
+			</c:if>
 			<tr>
 				<th>첨부파일</th>
 				<td>

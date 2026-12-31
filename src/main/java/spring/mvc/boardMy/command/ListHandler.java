@@ -21,6 +21,9 @@ public class ListHandler implements CommandHandler {
 	@Autowired
 	BoardDAO bdao;
 
+	@Autowired
+	BoardAccess access;
+
 	@Override
 	public String execute(Model m) {
 		Map<String, Object> map = m.asMap();
@@ -52,6 +55,11 @@ public class ListHandler implements CommandHandler {
 		searchMap.put("searchType", searchType);
 		searchMap.put("keyword", keyword);
 
+		String viewer = access.memberId(req);
+		boolean admin = access.isAdmin(viewer);
+		searchMap.put("viewer", viewer);
+		searchMap.put("admin", admin ? 1 : 0);
+
 		cnt = searching ? bdao.getSearchCount(searchMap) : bdao.getCount();
 		pageCount = (cnt / pageSize) + (cnt % pageSize > 0 ? 1 : 0);
 
@@ -68,12 +76,14 @@ public class ListHandler implements CommandHandler {
 				searchMap.put("start", start);
 				searchMap.put("end", end);
 				ArrayList<BoardDTO> dtos = bdao.getSearchArticles(searchMap);
+				hideSecrets(dtos, viewer, admin);
 				m.addAttribute("dtos", dtos);
 			} else {
 				Map<String, Integer> dtosMap = new HashMap<String, Integer>();
 				dtosMap.put("start", start);
 				dtosMap.put("end", end);
 				ArrayList<BoardDTO> dtos = bdao.getArticles(dtosMap);
+				hideSecrets(dtos, viewer, admin);
 				m.addAttribute("dtos", dtos);
 			}
 		}
@@ -105,6 +115,15 @@ public class ListHandler implements CommandHandler {
 		}
 
 		return "/board/list";
+	}
+
+	private void hideSecrets(ArrayList<BoardDTO> posts, String viewer, boolean admin) {
+		for (BoardDTO post : posts) {
+			if (BoardAccess.denies(post, viewer, admin)) {
+				post.setSubject("\uBE44\uBC00\uAE00\uC785\uB2C8\uB2E4."); // "This is a secret post."
+				post.setContent(null);
+			}
+		}
 	}
 
 	private String safe(String value) {

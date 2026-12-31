@@ -36,6 +36,16 @@ public class WriteProHandler implements CommandHandler {
 
 		BoardDTO bdto = new BoardDTO();
 		bdto.setNum(parseInt(req.getParameter("num"), 0));
+		if (bdto.getNum() != 0) {
+			// Replies are public, so a secret post takes none.
+			BoardDTO parent = bdao.getArticle(bdto.getNum());
+			if (parent == null || parent.isSecret()) {
+				return BoardAccess.DENIED_VIEW;
+			}
+		} else {
+			bdto.setSecret("1".equals(req.getParameter("secret")));
+		}
+		bdto.setMember_id(String.valueOf(session.getAttribute("loginMemberId")));
 		bdto.setWriter(String.valueOf(session.getAttribute("loginMemberName")));
 		bdto.setPasswd(req.getParameter("passwd"));
 		bdto.setSubject(req.getParameter("subject"));

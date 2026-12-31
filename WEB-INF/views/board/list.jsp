@@ -221,6 +221,7 @@ a:hover {
 											<img src="${project}imgs/re.gif" border="0" width="20" height="15" />
 											<span>RE : </span>
 										</c:if>
+										<c:if test="${article.secret}"><span role="img" aria-label="비밀글">🔒</span></c:if>
 										<span><c:out value="${article.subject}"/></span>
 										<c:if test="${article.readCnt > 10}">
 											<img src="${project}imgs/hot.gif" border="0" width="20" height="15" />

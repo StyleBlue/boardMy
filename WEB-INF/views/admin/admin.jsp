@@ -88,7 +88,7 @@ request.setAttribute("adminPage","inquiries");
 <c:forEach var="item" items="${rows}">
 <a class="ticket" href="${queue}&amp;id=${item.NUM}">
 <span class="state ${empty item.REVISION ? '' : 'done'}">${empty item.REVISION ? '답변 대기' : '답변 완료'}</span>
-<strong><c:out value="${item.SUBJECT}"/></strong>
+<strong><c:if test="${item.SECRET == 1}"><span role="img" aria-label="비밀글">🔒</span> </c:if><c:out value="${item.SUBJECT}"/></strong>
 <span><c:out value="${item.WRITER}"/></span>
 <time><fmt:formatDate value="${item.REG_DATE}" pattern="yyyy.MM.dd HH:mm"/></time>
 </a>
@@ -104,7 +104,7 @@ request.setAttribute("adminPage","inquiries");
 <a href="${queue}">← 문의 목록</a>
 <h1>문의 #${inquiry.NUM}</h1>
 <section class="detail">
-<h2><c:out value="${inquiry.SUBJECT}"/></h2>
+<h2><c:if test="${inquiry.SECRET == 1}"><span role="img" aria-label="비밀글">🔒</span> </c:if><c:out value="${inquiry.SUBJECT}"/></h2>
 <time><c:out value="${inquiry.WRITER}"/> · <fmt:formatDate value="${inquiry.REG_DATE}" pattern="yyyy.MM.dd HH:mm"/></time>
 <p><c:out value="${inquiry.CONTENT}"/></p>
 <c:if test="${not empty inquiry.ORG_FILE_NAME}"><a href="${pageContext.request.contextPath}/download?num=${inquiry.NUM}">첨부파일 · <c:out value="${inquiry.ORG_FILE_NAME}"/></a></c:if>
@@ -116,7 +116,7 @@ request.setAttribute("adminPage","inquiries");
 <c:if test="${param.saved == '1' and empty problem and inquiry.REVISION > 0}"><p role="status">고객 게시판에 답변을 게시했습니다.</p></c:if>
 <c:if test="${not empty problem}"><p role="alert"><c:out value="${problem}"/></p></c:if>
 <textarea id="answer" name="body" required maxlength="2000" rows="9" placeholder="고객에게 전달할 답변을 작성하세요."><c:out value="${inquiry.BODY}"/></textarea>
-<div class="actions"><time>게시판 회원에게 공개됩니다 · 최대 2,000자</time>
+<div class="actions"><time>${inquiry.SECRET == 1 ? '비밀글 작성자에게만 공개됩니다' : '게시판 회원에게 공개됩니다'} · 최대 2,000자</time>
 <button>${inquiry.REVISION > 0 ? '답변 수정' : '답변 등록'}</button></div>
 </form>
 </section>

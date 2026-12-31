@@ -12,6 +12,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
+import spring.mvc.boardMy.command.BoardAccess;
 import spring.mvc.boardMy.command.CommentWriteHandler;
 import spring.mvc.boardMy.command.ContentFormHandler;
 import spring.mvc.boardMy.command.DeleteFormHandler;
@@ -35,6 +36,7 @@ public class BFrontController {
 	String viewPage;
 	@Autowired ListHandler listhandler;
 	@Autowired BoardDAO bdao;
+	@Autowired BoardAccess access;
 	@Autowired WriteFormHandler writeformhandler;
 	@Autowired WriteProHandler writeprohandler;
 	@Autowired ContentFormHandler contentformhandler;
@@ -90,8 +92,9 @@ public class BFrontController {
 	public String logout(HttpServletRequest req, Model m) { m.addAttribute("request", req); viewPage = logouthandler.execute(m); return viewPage; }
 
 	@RequestMapping("/download")
-	public void download(@RequestParam("num") int num, HttpServletResponse response) throws IOException {
+	public void download(@RequestParam("num") int num, HttpServletRequest request, HttpServletResponse response) throws IOException {
 		BoardDTO bdto = bdao.getArticle(num);
+		if (access.denies(bdto, request)) { response.sendError(HttpServletResponse.SC_FORBIDDEN); return; }
 		if (bdto == null || bdto.getStored_file_name() == null || bdto.getStored_file_name().trim().isEmpty()) { response.sendError(HttpServletResponse.SC_NOT_FOUND); return; }
 		File uploadFile = resolveUploadFile(bdto.getStored_file_name());
 		if (!uploadFile.exists() || !uploadFile.isFile()) { response.sendError(HttpServletResponse.SC_NOT_FOUND); return; }

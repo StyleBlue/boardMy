@@ -36,7 +36,7 @@ public final class InquiryStore {
     }
 
     public Map<String,Object> detail(int id) {
-        List<Map<String,Object>> rows = db.queryForList("SELECT b.num,b.writer,b.subject,b.content,b.reg_date,b.org_file_name,"
+        List<Map<String,Object>> rows = db.queryForList("SELECT b.num,b.writer,b.subject,b.content,b.reg_date,b.org_file_name,b.secret,"
             + "a.body,a.updated_at,NVL(a.revision,0) revision" + FROM + "AND b.num=?",id);
         return rows.isEmpty() ? null : rows.get(0);
     }
@@ -48,7 +48,7 @@ public final class InquiryStore {
     public List<Map<String,Object>> list(String filter, int page) {
         String condition = "open".equals(filter) ? "AND a.board_num IS NULL " :
             "done".equals(filter) ? "AND a.board_num IS NOT NULL " : "";
-        return db.queryForList("SELECT * FROM (SELECT b.num,b.writer,b.subject,b.reg_date,a.revision,"
+        return db.queryForList("SELECT * FROM (SELECT b.num,b.writer,b.subject,b.reg_date,b.secret,a.revision,"
             + "ROW_NUMBER() OVER (ORDER BY b.num DESC) rn" + FROM + condition + ") WHERE rn BETWEEN ? AND ? ORDER BY rn",
             (page-1)*15+1,page*15);
     }

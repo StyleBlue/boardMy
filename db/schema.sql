@@ -27,7 +27,9 @@ CREATE TABLE board (
     ip               VARCHAR2(45),
     org_file_name    VARCHAR2(255),
     stored_file_name VARCHAR2(255),
-    file_size        NUMBER(19) DEFAULT 0 NOT NULL
+    file_size        NUMBER(19) DEFAULT 0 NOT NULL,
+    secret           NUMBER(1) DEFAULT 0 NOT NULL CONSTRAINT ck_board_secret CHECK (secret IN (0, 1)), -- 1: 비밀글
+    member_id        VARCHAR2(30) CONSTRAINT fk_board_member REFERENCES members(member_id) ON DELETE SET NULL -- 작성자 아이디
 );
 CREATE SEQUENCE board_seq START WITH 1 INCREMENT BY 1 NOCACHE NOCYCLE;
 

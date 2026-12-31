@@ -16,6 +16,9 @@ public class ModifyProHandler implements CommandHandler {
 
 	@Autowired
 	BoardDAO bdao;
+
+	@Autowired
+	BoardAccess access;
 	
 	@Override
 	public String execute(Model m) {
@@ -28,6 +31,10 @@ public class ModifyProHandler implements CommandHandler {
 		@SuppressWarnings("unused")
 		int num = Integer.parseInt(req.getParameter("num"));
 		int pageNum = Integer.parseInt(req.getParameter("pageNum"));
+
+		if (access.denies(bdao.getArticle(num), req)) {
+			return BoardAccess.DENIED_VIEW;
+		}
 		
 		
 		// 1. 바구니 생성

@@ -22,6 +22,9 @@ public class CommentWriteHandler implements CommandHandler {
 	@Autowired
 	private BoardDAO bdao;
 
+	@Autowired
+	BoardAccess access;
+
 	@Override
 	public String execute(Model m) {
 		Map<String, Object> map = m.asMap();
@@ -35,6 +38,10 @@ public class CommentWriteHandler implements CommandHandler {
 
 		if (session == null || session.getAttribute("loginMemberId") == null) {
 			return "redirect:loginForm?returnUrl=" + encode(returnUrl);
+		}
+
+		if (access.denies(bdao.getArticle(num), req)) {
+			return BoardAccess.DENIED_VIEW;
 		}
 
 		String content = safe(req.getParameter("content"));

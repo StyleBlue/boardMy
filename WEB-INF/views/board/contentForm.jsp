@@ -160,7 +160,7 @@ th {
     </tr>
     <tr>
       <th>제목</th>
-      <td colspan="3"><c:out value="${bdto.subject}"/></td>
+      <td colspan="3"><c:if test="${bdto.secret}"><span role="img" aria-label="비밀글">🔒</span> </c:if><c:out value="${bdto.subject}"/></td>
     </tr>
     <tr>
       <th>내용</th>

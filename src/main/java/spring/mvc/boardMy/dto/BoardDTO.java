@@ -18,6 +18,25 @@ public class BoardDTO {
 	private String stored_file_name; // ?좏븫 ??ν븯??뚯씪紐?
 	private long file_size; // ?좏븫 ?뚯씪 ?ш린
 
+	private boolean secret;
+	private String member_id; // null on posts written before secret posts existed
+
+	public boolean isSecret() {
+		return secret;
+	}
+
+	public void setSecret(boolean secret) {
+		this.secret = secret;
+	}
+
+	public String getMember_id() {
+		return member_id;
+	}
+
+	public void setMember_id(String member_id) {
+		this.member_id = member_id;
+	}
+
 	public int getNum() {
 		return num;
 	}

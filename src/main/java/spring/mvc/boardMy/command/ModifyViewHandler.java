@@ -17,6 +17,9 @@ public class ModifyViewHandler implements CommandHandler {
 	
 	@Autowired
 	BoardDAO mdao;
+
+	@Autowired
+	BoardAccess access;
 	
 	@Override
 	public String execute(Model m) {
@@ -29,6 +32,10 @@ public class ModifyViewHandler implements CommandHandler {
 		int num = Integer.parseInt(req.getParameter("num"));
 		int pageNum	= Integer.parseInt(req.getParameter("pageNum"));
 		String passwd = req.getParameter("passwd");
+
+		if (access.denies(mdao.getArticle(num), req)) {
+			return BoardAccess.DENIED_VIEW;
+		}
 		
 		Map<String, Object> dtosMap = new HashMap<String, Object>();
 		dtosMap.put("num", num);

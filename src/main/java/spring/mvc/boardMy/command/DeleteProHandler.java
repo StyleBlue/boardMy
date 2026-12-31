@@ -17,6 +17,9 @@ public class DeleteProHandler implements CommandHandler {
 	@Autowired
 	BoardDAO bdao;
 
+	@Autowired
+	BoardAccess access;
+
 	@Override
 	public String execute(Model m) {
 
@@ -29,6 +32,10 @@ public class DeleteProHandler implements CommandHandler {
 		int num = Integer.parseInt(req.getParameter("num"));
 		String passwd = req.getParameter("passwd");
 		int pageNum = Integer.parseInt(req.getParameter("pageNum"));
+
+		if (access.denies(bdao.getArticle(num), req)) {
+			return BoardAccess.DENIED_VIEW;
+		}
 
 		Map<String, Object> dtosMap = new HashMap<String, Object>();
 		dtosMap.put("num", num);

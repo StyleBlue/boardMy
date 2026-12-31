@@ -23,6 +23,9 @@ public class ContentFormHandler implements CommandHandler {
 
 	@Autowired
 	BoardDAO bdao;
+
+	@Autowired
+	BoardAccess access;
 	
 	@Override
 	public String execute(Model m) {
@@ -37,6 +40,10 @@ public class ContentFormHandler implements CommandHandler {
 		if (session == null || session.getAttribute("loginMemberId") == null) {
 			String returnUrl = "contentForm?num=" + num + "&pageNum=" + pageNum + "&number=" + number;
 			return "redirect:loginForm?returnUrl=" + encode(returnUrl);
+		}
+
+		if (access.denies(bdao.getArticle(num), req)) {
+			return BoardAccess.DENIED_VIEW;
 		}
 
 		if (!"true".equals(req.getParameter("skipRead"))) {
