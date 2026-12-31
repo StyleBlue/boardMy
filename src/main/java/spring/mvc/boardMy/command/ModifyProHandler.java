@@ -3,6 +3,7 @@ package spring.mvc.boardMy.command;
 import java.util.Map;
 
 import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpSession;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -13,6 +14,9 @@ import spring.mvc.boardMy.dto.BoardDTO;
 
 @Service("modifyprohandler")
 public class ModifyProHandler implements CommandHandler {
+
+	// Set by ModifyViewHandler once the post's password has been checked.
+	static final String EDIT_GRANT = "editGrant.";
 
 	@Autowired
 	BoardDAO bdao;
@@ -28,12 +32,16 @@ public class ModifyProHandler implements CommandHandler {
 		Map<String, Object> map = m.asMap();
 		HttpServletRequest req = (HttpServletRequest) map.get("request");
 		
-		@SuppressWarnings("unused")
 		int num = Integer.parseInt(req.getParameter("num"));
 		int pageNum = Integer.parseInt(req.getParameter("pageNum"));
 
 		if (access.denies(bdao.getArticle(num), req)) {
 			return BoardAccess.DENIED_VIEW;
+		}
+
+		HttpSession session = req.getSession(false);
+		if (session == null || session.getAttribute(EDIT_GRANT + num) == null) {
+			return "/board/fail";
 		}
 		
 		
@@ -48,6 +56,7 @@ public class ModifyProHandler implements CommandHandler {
 			int cnt = bdao.update(bdto); // 게시글 수정
 			
 		if (cnt == 1) {
+			session.removeAttribute(EDIT_GRANT + num);
 			m.addAttribute("cnt", cnt);
 			m.addAttribute("pageNum", pageNum);
 		}

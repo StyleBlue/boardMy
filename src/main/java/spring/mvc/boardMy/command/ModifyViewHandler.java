@@ -45,6 +45,7 @@ public class ModifyViewHandler implements CommandHandler {
 		int cnt = mdao.pwdCheck(dtosMap);
 		
 		if (cnt == 1) {
+			req.getSession().setAttribute(ModifyProHandler.EDIT_GRANT + num, true);
 			BoardDTO bdto = mdao.getArticle(num);
 			m.addAttribute("bdto", bdto);
 			m.addAttribute("cnt", cnt);
