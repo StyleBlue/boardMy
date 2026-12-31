@@ -196,7 +196,6 @@ th {
   <div class="action-row">
     <input type="button" value="글수정" onclick="window.location='modifyForm?num=${bdto.num}&pageNum=${pageNum}'">
     <input type="button" value="글삭제" onclick="window.location='deleteForm?num=${bdto.num}&pageNum=${pageNum}'">
-    <input type="button" value="일반 답글쓰기" onclick="window.location='writeForm?num=${bdto.num}&ref=${bdto.ref}&ref_step=${bdto.ref_step}&ref_level=${bdto.ref_level}'">
     <input type="button" class="secondary" value="목록" onclick="window.location='list?pageNum=${pageNum}'">
   </div>
 
